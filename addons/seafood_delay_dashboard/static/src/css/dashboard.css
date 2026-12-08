@@ -1,0 +1,18 @@
+.seafood-dashboard-wrap { background-color: #f8f9fa; min-height: 85vh; }
+.seafood-dashboard-wrap .kpi-card { border-radius: 10px; border: 1px solid #e9ecef; }
+.seafood-dashboard-wrap .risk-pill { padding: 6px 12px; border-radius: 6px; color: #fff; font-size: 0.85rem; min-width: 170px; }
+.seafood-dashboard-wrap .risk-high { background-color: #c92a2a; }
+.seafood-dashboard-wrap .risk-warning { background-color: #e67700; }
+.seafood-dashboard-wrap .risk-safe { background-color: #2b8a3e; }
+.seafood-dashboard-wrap .eva-track,
+.seafood-dashboard-wrap .cpm-track { position: relative; height: 12px; background: #e9ecef; border-radius: 6px; overflow: hidden; }
+.seafood-dashboard-wrap .eva-bar { height: 100%; border-radius: 6px; }
+.seafood-dashboard-wrap .eva-bac { background: #adb5bd; }
+.seafood-dashboard-wrap .eva-pv { background: #1c7ed6; }
+.seafood-dashboard-wrap .eva-ev { background: #f59f00; }
+.seafood-dashboard-wrap .eva-ac { background: #c92a2a; }
+.seafood-dashboard-wrap .cpm-bar { position: absolute; top: 0; height: 100%; border-radius: 6px; }
+.seafood-dashboard-wrap .cpm-critical { background: #c92a2a; }
+.seafood-dashboard-wrap .cpm-normal { background: #74c0fc; }
+.seafood-dashboard-wrap .legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+.seafood-dashboard-wrap .equip-pill { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 0.8rem; font-weight: 600; }

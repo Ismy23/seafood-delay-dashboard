@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="dashboard_page_template" name="Dashboard Deteksi Keterlambatan Seafood">
+        <t t-call="website.layout">
+            <div id="wrap" class="seafood-dashboard-wrap py-4">
+                <div class="container">
+                    <!-- Header -->
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h2 class="fw-bold mb-1">Ringkasan Proyek &amp; Deteksi Keterlambatan</h2>
+                            <p class="text-muted mb-0">Sistem peringatan dini persiapan event katering seafood — Odoo 19 &amp; Random Forest Classifier</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="/odoo/action-project.open_view_project_all" class="btn btn-outline-primary btn-sm">Buka Modul Project</a>
+                            <a href="/" class="btn btn-outline-secondary btn-sm">&lt; Kembali ke Home</a>
+                        </div>
+                    </div>
+
+                    <div t-if="not projects" class="alert alert-info">
+                        Belum ada proyek yang ditandai sebagai <b>Proyek Event Katering Seafood</b>.
+                        Buka proyek di modul Project, tab <i>Settings</i>, lalu centang opsi tersebut.
+                    </div>
+
+                    <!-- KPI -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-lg col-6">
+                            <div class="card kpi-card h-100 shadow-sm"><div class="card-body">
+                                <small class="text-muted fw-semibold">Proyek Event Aktif</small>
+                                <h3 class="fw-bold mt-2 mb-0"><t t-out="active_projects"/> Event</h3>
+                            </div></div>
+                        </div>
+                        <div class="col-lg col-6">
+                            <div class="card kpi-card h-100 shadow-sm"><div class="card-body">
+                                <small class="text-muted fw-semibold">Tugas Berisiko / Terlambat</small>
+                                <h3 t-attf-class="fw-bold mt-2 mb-0 #{'text-danger' if risky_tasks else 'text-success'}">
+                                    <t t-out="risky_tasks"/> / <t t-out="open_tasks"/>
+                                </h3>
+                                <small class="text-muted">dari tugas yang belum selesai</small>
+                            </div></div>
+                        </div>
+                        <div class="col-lg col-12">
+                            <div class="card kpi-card h-100 shadow-sm"><div class="card-body">
+                                <small class="text-muted fw-semibold">Akurasi Model Random Forest</small>
+                                <h4 class="fw-bold mt-2 mb-0"><t t-out="ml_accuracy"/></h4>
+                                <small class="text-muted">F1 makro <t t-out="ml_f1"/> · <t t-out="ml_ntest"/> data uji (simulasi)</small>
+                            </div></div>
+                        </div>
+                        <div class="col-lg col-6">
+                            <div class="card kpi-card h-100 shadow-sm"><div class="card-body">
+                                <small class="text-muted fw-semibold">Kinerja Jadwal (SPI)</small>
+                                <h4 t-attf-class="fw-bold mt-2 mb-0 #{spi['cls']}"><t t-out="spi['value']"/></h4>
+                                <small class="text-muted"><t t-out="spi['note']"/></small>
+                            </div></div>
+                        </div>
+                        <div class="col-lg col-6">
+                            <div class="card kpi-card h-100 shadow-sm"><div class="card-body">
+                                <small class="text-muted fw-semibold">Kinerja Biaya (CPI)</small>
+                                <h4 t-attf-class="fw-bold mt-2 mb-0 #{cpi['cls']}"><t t-out="cpi['value']"/></h4>
+                                <small class="text-muted"><t t-out="cpi['note']"/></small>
+                            </div></div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel prediksi -->
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                            <h5 class="fw-bold mb-0">Prediksi Status Keterlambatan Tugas Dapur (Random Forest)</h5>
+                            <small class="text-muted">Risiko = P(Berisiko) + P(Terlambat), diurutkan dari yang tertinggi</small>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tugas</th>
+                                        <th>Bahan</th>
+                                        <th class="text-end">Porsi</th>
+                                        <th class="text-end">Thawing</th>
+                                        <th>Alat</th>
+                                        <th>Penanggung Jawab</th>
+                                        <th>Prediksi Risiko</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="not task_rows"><td colspan="7" class="text-center text-muted py-4">Belum ada tugas aktif pada proyek event seafood.</td></tr>
+                                    <t t-foreach="task_rows" t-as="row">
+                                        <tr>
+                                            <td>
+                                                <a t-attf-href="/odoo/action-project.action_view_all_task/#{row['id']}" class="fw-semibold text-body"><t t-out="row['name']"/></a>
+                                                <span t-if="row['is_critical']" class="badge bg-dark ms-1">CPM</span>
+                                                <div class="small text-muted"><t t-out="row['project']"/></div>
+                                            </td>
+                                            <td><t t-out="row['seafood']"/></td>
+                                            <td class="text-end"><t t-out="row['portion_qty']"/></td>
+                                            <td class="text-end"><t t-out="row['thawing']"/> mnt</td>
+                                            <td>
+                                                <span class="equip-pill" t-att-style="row['equipment_style']"><t t-out="row['equipment']"/></span>
+                                                <div t-if="row['queue']" class="small text-muted">antre <t t-out="row['queue']"/> tugas</div>
+                                            </td>
+                                            <td><t t-out="row['assignee']"/></td>
+                                            <td>
+                                                <div t-attf-class="risk-pill risk-#{row['risk_level']}">
+                                                    <div class="fw-bold"><t t-out="row['risk_label']"/></div>
+                                                    <small>Keyakinan RF <t t-out="row['confidence']"/>% · risiko <t t-out="row['prob']"/>%</small>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- EVA, CPM, log -->
+                    <div class="row g-3">
+                        <div class="col-lg-4">
+                            <div class="card shadow-sm h-100">
+                                <div class="card-header bg-white fw-bold">Progress Realisasi vs Rencana (EVA)</div>
+                                <div class="card-body">
+                                    <t t-if="eva['has_data']">
+                                        <t t-foreach="eva['bars']" t-as="bar">
+                                            <div class="mb-2">
+                                                <div class="d-flex justify-content-between small">
+                                                    <span><t t-out="bar['label']"/></span>
+                                                    <span class="fw-semibold"><t t-out="bar['value']"/></span>
+                                                </div>
+                                                <div class="eva-track"><div t-attf-class="eva-bar #{bar['cls']}" t-attf-style="width: #{'%.1f' % bar['width']}%;"/></div>
+                                            </div>
+                                        </t>
+                                        <div class="d-flex justify-content-between small text-muted border-top pt-2 mt-3">
+                                            <span>SV = EV − PV: <b><t t-out="eva['sv']"/></b></span>
+                                            <span>CV = EV − AC: <b><t t-out="eva['cv']"/></b></span>
+                                        </div>
+                                    </t>
+                                    <p t-else="" class="text-muted small mb-0">Isi <i>Anggaran / PV</i>, <i>Biaya Aktual / AC</i>, dan <i>Progres</i> pada tugas agar EVA dapat dihitung.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card shadow-sm h-100">
+                                <div class="card-header bg-white fw-bold d-flex justify-content-between">
+                                    <span>Jalur Kritis &amp; Dependensi Tugas (CPM)</span>
+                                </div>
+                                <div class="card-body">
+                                    <form t-if="len(projects) &gt; 1" method="get" action="/dashboard" class="mb-2">
+                                        <select name="project_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                                            <t t-foreach="projects" t-as="p">
+                                                <option t-att-value="p.id" t-att-selected="p == selected_project" t-out="p.name"/>
+                                            </t>
+                                        </select>
+                                    </form>
+                                    <div t-if="selected_project and len(projects) == 1" class="small text-muted mb-2"><t t-out="selected_project.name"/></div>
+                                    <t t-foreach="cpm_rows" t-as="c">
+                                        <div class="mb-2">
+                                            <div class="d-flex justify-content-between small fw-semibold">
+                                                <span><t t-out="c_index + 1"/>. <t t-out="c['name']"/></span>
+                                                <span class="text-nowrap ms-2"><t t-out="c['start']"/>–<t t-out="c['end']"/></span>
+                                            </div>
+                                            <div class="cpm-track">
+                                                <div t-attf-class="cpm-bar #{'cpm-critical' if c['critical'] else 'cpm-normal'}"
+                                                     t-attf-style="left: #{'%.1f' % c['left']}%; width: #{'%.1f' % c['width']}%;"/>
+                                            </div>
+                                            <div t-if="not c['critical']" class="small text-muted">slack <t t-out="c['tf']"/> menit</div>
+                                        </div>
+                                    </t>
+                                    <div t-if="cpm_rows" class="d-flex gap-3 small text-muted border-top pt-2 mt-2">
+                                        <span><span class="legend-dot cpm-critical"/> Jalur kritis</span>
+                                        <span><span class="legend-dot cpm-normal"/> Non-kritis</span>
+                                        <span class="ms-auto">Selesai <t t-out="cpm_end"/> (<t t-out="cpm_total"/> mnt)</span>
+                                    </div>
+                                    <p t-if="not cpm_rows" class="text-muted small mb-0">Belum ada tugas. Atur dependensi tugas (Blocked By) dan Durasi Rencana, lalu klik <i>Hitung CPM</i> pada proyek.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="card shadow-sm h-100">
+                                <div class="card-header bg-white fw-bold">Log Peringatan Dini (Chatter)</div>
+                                <div class="card-body">
+                                    <t t-foreach="warnings" t-as="warn">
+                                        <div class="alert alert-warning d-flex align-items-start gap-2 mb-2 p-2 small">
+                                            <span class="fw-bold">&#9888;</span>
+                                            <div><t t-out="warn['text']"/><div class="text-muted"><t t-out="warn['date']"/></div></div>
+                                        </div>
+                                    </t>
+                                    <p t-if="not warnings" class="text-muted small mb-0">Belum ada peringatan. Peringatan muncul otomatis ketika Random Forest memprediksi tugas Berisiko atau Terlambat.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

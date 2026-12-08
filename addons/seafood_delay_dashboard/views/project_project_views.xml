@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_project_form_seafood_delay" model="ir.ui.view">
+        <field name="name">project.project.form.seafood.delay</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="seafood_event" string="Event Katering Seafood">
+                    <group>
+                        <group>
+                            <field name="is_seafood_event"/>
+                            <field name="kitchen_start_hour" widget="float_time" invisible="not is_seafood_event"/>
+                        </group>
+                        <group invisible="not is_seafood_event">
+                            <button name="action_compute_cpm" type="object" string="Hitung CPM"
+                                    class="btn-primary" icon="fa-sitemap"
+                                    help="Hitung jalur kritis dan slack dari dependensi tugas, lalu perbarui prediksi Random Forest."/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

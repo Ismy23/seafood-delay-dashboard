@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- F1/F2: form tugas - tab parameter dapur & hasil prediksi -->
+    <record id="view_task_form_seafood_delay" model="ir.ui.view">
+        <field name="name">project.task.form.seafood.delay</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="seafood_delay" string="Deteksi Keterlambatan (RF)" invisible="not seafood_project">
+                    <group>
+                        <group string="Parameter Tugas Dapur">
+                            <field name="seafood_type"/>
+                            <field name="portion_qty"/>
+                            <field name="thawing_duration"/>
+                            <field name="planned_duration"/>
+                            <field name="equipment_level"/>
+                            <field name="equipment_queue"/>
+                            <field name="staff_experience_years"/>
+                        </group>
+                        <group string="Hasil Prediksi &amp; CPM">
+                            <field name="delay_risk_level" widget="badge"
+                                   decoration-danger="delay_risk_level == 'high'"
+                                   decoration-warning="delay_risk_level == 'warning'"
+                                   decoration-success="delay_risk_level == 'safe'"/>
+                            <field name="delay_probability"/>
+                            <field name="is_critical_path"/>
+                            <field name="slack_minutes"/>
+                        </group>
+                        <group string="Earned Value (EVA)">
+                            <field name="planned_cost"/>
+                            <field name="actual_cost"/>
+                            <field name="completion_pct"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- F3: badge risiko berwarna pada kartu Kanban -->
+    <record id="view_task_kanban_seafood_delay" model="ir.ui.view">
+        <field name="name">project.task.kanban.seafood.delay</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//t[@t-name='card']//field[@name='tag_ids']" position="before">
+                <div t-if="record.delay_risk_level.raw_value" class="mb-1">
+                    <span t-attf-class="badge rounded-pill #{record.delay_risk_level.raw_value == 'high' ? 'text-bg-danger' : (record.delay_risk_level.raw_value == 'warning' ? 'text-bg-warning' : 'text-bg-success')}">
+                        <field name="delay_risk_level"/>
+                        <t t-if="record.delay_risk_level.raw_value != 'safe'"> · <field name="delay_probability"/>%</t>
+                    </span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- F3: kolom risiko pada tampilan List -->
+    <record id="view_task_list_seafood_delay" model="ir.ui.view">
+        <field name="name">project.task.list.seafood.delay</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_tree2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="delay_risk_level" widget="badge" optional="show"
+                       decoration-danger="delay_risk_level == 'high'"
+                       decoration-warning="delay_risk_level == 'warning'"
+                       decoration-success="delay_risk_level == 'safe'"/>
+                <field name="delay_probability" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
